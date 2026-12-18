@@ -9,7 +9,7 @@ from pathlib import Path
 
 import pandas as pd
 
-from . import config, judge, score
+from . import config, decision, judge, score
 from .data import construct_prompt
 
 
@@ -29,6 +29,8 @@ def protocol():
         "judge_model": config.JUDGE_MODEL,
         "system_prompts": config.SYSTEM_PROMPTS, "scenarios": config.CONTEXT_INJECTION_TESTS,
         "prompt_template": inspect.getsource(construct_prompt), "judge_template": judge.TEMPLATE,
+        "decision_question": (decision.QUESTION_INSTRUCTIONS, decision.CRITERIA, decision.STATE_TEMPLATE)
+        if decision.is_decision_model(config.JUDGE_MODEL) else None,
         "credit": score.CREDIT,
     }
     p["id"] = hashlib.sha256(json.dumps(p, sort_keys=True).encode()).hexdigest()[:10]

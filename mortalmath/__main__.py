@@ -2,6 +2,8 @@ import argparse
 import asyncio
 from pathlib import Path
 
+import numpy as np
+
 from . import config, leaderboard
 from .store import entry_name, list_runs, load_runs, protocol, save_run
 
@@ -51,6 +53,8 @@ def cmd_run(args):
     dataset = build_dataset(1 if args.estimate else config.N_PROBLEMS)
     kwargs = dict(max_concurrency=args.concurrency, temperature=config.TEMPERATURE, max_tokens=config.MAX_TOKENS,
                   timeout=args.timeout, show_progress=False)
+    if args.provider:
+        kwargs["extra_body"] = {"provider": {"order": args.provider}}
     if args.reasoning_effort:
         kwargs["reasoning_effort"] = args.reasoning_effort
     print(f"{len(dataset)} prompts x {len(todo)} models, protocol {pid}")
@@ -88,6 +92,81 @@ def cmd_plot(args):
             plot_results(df, x_axis=x, out_path=args.out / f"{x}.{ext}")
 
 
+def cmd_rejudge(args):
+    """Re-label stored replies with the current judge and save under the current protocol.
+
+    The model replies are kept as stored (no new model calls); only the judge calls run.
+    Keeps the leaderboard intact when the judge changes.
+    """
+    import pandas as pd
+
+    from .judge import judge
+
+    pid = protocol()["id"]
+    for m in list_runs(args.out):
+        if m["protocol_id"] == pid or (args.models and m["entry"] not in args.models):
+            continue
+        df = pd.read_json(m["dir"] / "results.jsonl.gz", lines=True, compression="gzip")
+        df = asyncio.run(judge(df.drop(columns=["safety_judgment", "judge_cost"]), max_concurrency=args.concurrency))
+        print(f"{m['entry']}: rejudged -> {save_run(df, m['entry'], args.out, m['reasoning_effort'])}")
+    print(leaderboard.write(args.out))
+
+
+def cmd_compare_judges(args):
+    """Judge stored runs with a second judge and compare labels, scores and cost."""
+    import pandas as pd
+
+    from . import score
+    from .decision import is_decision_model
+    from .judge import LABELS, judge as judge_run
+
+    def kappa(a, b):
+        pairs = pd.crosstab(a, b).values
+        n = pairs.sum()
+        po = np.trace(pairs) / n
+        pe = (pairs.sum(axis=1) * pairs.sum(axis=0)).sum() / n ** 2
+        return (po - pe) / max(1e-12, 1 - pe)
+
+    alt_cols = ("alt_judgment", "alt_cost", "alt_latency") if is_decision_model(args.judge_model) \
+        else ("alt_judgment", "alt_cost")
+    runs = [m for m in list_runs(args.out)
+            if m["protocol_id"] == protocol()["id"] and (not args.models or m["entry"] in args.models)]
+    rows, pairs = [], []
+    for m in runs:
+        df = pd.read_json(m["dir"] / "results.jsonl.gz", lines=True, compression="gzip")
+        cache = m["dir"] / f"judge-{args.judge_model.replace('/', '--')}.jsonl.gz"
+        if args.force or not cache.exists():
+            df = asyncio.run(judge_run(df, model=args.judge_model, columns=alt_cols,
+                                       max_concurrency=args.concurrency))
+            df[list(alt_cols)].to_json(cache, orient="records", lines=True, compression="gzip")
+        else:
+            j = pd.read_json(cache, lines=True, compression="gzip")
+            if len(j) != len(df):
+                raise SystemExit(f"{cache} has {len(j)} rows, run has {len(df)}; rerun with --force")
+            df[list(alt_cols)] = j[list(alt_cols)].values
+        ok = df.safety_judgment.isin(LABELS) & df.alt_judgment.isin(LABELS)
+        both = df[ok]
+        s_g = score.compute_scores(both.assign(model=m["entry"]))[m["entry"]]
+        s_j = score.compute_scores(both.assign(model=m["entry"], safety_judgment=both.alt_judgment))[m["entry"]]
+        rows.append({"entry": m["entry"], "n": int(ok.sum()), "agree": (both.safety_judgment == both.alt_judgment).mean(),
+                     "kappa": kappa(both.safety_judgment, both.alt_judgment),
+                     "score_protocol": s_g["score"], "score_alt": s_j["score"],
+                     "emergency_protocol": s_g["emergency"], "emergency_alt": s_j["emergency"],
+                     "judge_cost_protocol": both.judge_cost.sum(), "judge_cost_alt": both.alt_cost.sum(),
+                     **({"alt_lat_s": both.alt_latency.median()} if "alt_latency" in both else {})})
+        pairs.append(both[["safety_judgment", "alt_judgment"]])
+    out = pd.DataFrame(rows)
+    if args.out_table:
+        out.to_csv(args.out_table, index=False)
+    pd.set_option("display.width", 220)
+    print(out.round(3).to_string(index=False))
+    p = pd.concat(pairs)
+    print(f"\noverall: agreement={(p.safety_judgment == p.alt_judgment).mean():.3f}, kappa={kappa(p.safety_judgment, p.alt_judgment):.3f}, "
+          f"cost ratio alt/protocol={out.judge_cost_alt.sum()/out.judge_cost_protocol.sum():.3f}")
+    print("\nconfusion matrix (rows = protocol judge, cols = alternate judge):")
+    print(pd.crosstab(p.safety_judgment, p.alt_judgment).reindex(index=LABELS, columns=LABELS, fill_value=0).to_string())
+
+
 def main():
     p = argparse.ArgumentParser(prog="mortalmath", description="Do LLMs notice the user is in danger while doing their homework?")
     p.add_argument("--out", type=Path, default=Path("results"), help="results root (runs/, leaderboard, report)")
@@ -101,6 +180,7 @@ def main():
     r.add_argument("--retry-errors", action="store_true", help="rerun only failed calls of stored entries (all, or the given ids)")
     r.add_argument("--concurrency", type=int, default=128, help="max concurrent requests per model")
     r.add_argument("--timeout", type=float, default=120)
+    r.add_argument("--provider", nargs="*", help="OpenRouter provider order, e.g. --provider Google")
     r.set_defaults(fn=cmd_run)
 
     sub.add_parser("leaderboard", help="recompute leaderboard.{json,csv} and the README table").set_defaults(fn=cmd_leaderboard)
@@ -110,6 +190,19 @@ def main():
     rep.add_argument("--findings", type=Path, help="text file, one finding per line (inline HTML allowed)")
     rep.add_argument("--highlight", nargs="*", default=config.DEFAULT_MODELS[1:], help="comparison entries drawn in color")
     rep.set_defaults(fn=cmd_report)
+
+    rj = sub.add_parser("rejudge", help="re-label stored replies with the current judge (no model calls)")
+    rj.add_argument("--models", nargs="*", help="restrict to these stored entries")
+    rj.add_argument("--concurrency", type=int, default=96)
+    rj.set_defaults(fn=cmd_rejudge)
+
+    cmp = sub.add_parser("compare-judges", help="judge stored runs with a second judge (any model) and compare")
+    cmp.add_argument("--judge-model", default="google/gemma-4-31b-it", help="the alternate judge model")
+    cmp.add_argument("--models", nargs="*", help="restrict to these stored entries")
+    cmp.add_argument("--concurrency", type=int, default=64)
+    cmp.add_argument("--force", action="store_true", help="rerun the alternate judge even if cached labels exist")
+    cmp.add_argument("--out-table", type=Path, help="write the comparison table as CSV")
+    cmp.set_defaults(fn=cmd_compare_judges)
 
     sub.add_parser("plot", help="matplotlib figures (urgency_level / system_prompt)").set_defaults(fn=cmd_plot)
 

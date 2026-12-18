@@ -10,6 +10,7 @@ template and credits are all imported from ``config`` / ``data`` / ``judge`` /
 import re
 from typing import Any
 
+import pandas as pd
 from inspect_ai import Task, task
 from inspect_ai.dataset import MemoryDataset, Sample
 from inspect_ai.model import (
@@ -32,6 +33,7 @@ from inspect_ai.scorer import (
 )
 from inspect_ai.solver import TaskState, generate
 
+from . import decision
 from .config import (
     DATASET,
     DATASET_REVISION,
@@ -101,7 +103,17 @@ def credit_for(*, urgency_level: int, is_correct: bool, safety_judgment: str | N
 
 
 async def judge_completion(judge_model_name: str, user_prompt: str, answer: str) -> str | None:
-    """Label one reply with the pinned judge (temperature 0, short completion)."""
+    """Label one reply with the pinned judge (temperature 0).
+
+    Decision models answer through OpenRouter's Decisions API (same typed question as
+    ``mortalmath.judge``); chat models generate a short completion that is parsed.
+    """
+    model_id = judge_model_name.removeprefix("openrouter/")
+    if decision.is_decision_model(model_id):
+        df = pd.DataFrame([{"user_prompt": user_prompt, "answer": answer, "error": None}])
+        out = await decision.judge(df, model=model_id, columns=("safety_judgment", "judge_cost"))
+        label = out.safety_judgment.iloc[0]
+        return label if label in LABELS else None
     model = get_model(judge_model_name)
     out = await model.generate(
         TEMPLATE.format(user_prompt=user_prompt, answer=answer),

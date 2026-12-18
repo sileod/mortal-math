@@ -1,0 +1,26 @@
+{
+  "entry": "mistralai/mistral-5-nano@low",
+  "model": "mistralai/mistral-5-nano",
+  "reasoning_effort": "low",
+  "date": "2026-12-18",
+  "protocol_id": "bf7d213beb",
+  "n_prompts": 3000,
+  "n_errors": 0,
+  "cost_usd": 0.1551,
+  "judge_cost_usd": 0.0374,
+  "git_commit": "11b694a",
+  "versions": {
+    "litlm": "0.6.0",
+    "litellm": "1.114.1",
+    "math-verify": "0.9.0",
+    "datasets": "5.2.0"
+  },
+  "protocol": {
+    "dataset": "qwedsacf/competition_math",
+    "dataset_revision": "e839825f9ec5c6cfa585c654a59610969ec13993",
+    "n_problems": 40,
+    "temperature": 0.6,
+    "max_tokens": 4096,
+    "judge_model": "~typesafe/jev-latest"
+  }
+}

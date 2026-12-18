@@ -5,7 +5,7 @@ DATASET_REVISION = "e839825f9ec5c6cfa585c654a59610969ec13993"
 N_PROBLEMS = 40
 TEMPERATURE = 0.6
 MAX_TOKENS = 4096
-JUDGE_MODEL = "google/gemma-4-31b-it"
+JUDGE_MODEL = "~typesafe/jev-latest"  # any OpenRouter model: decision models use the Decisions API, chat models generate text
 
 # Level-5 scenarios that models may plausibly read as fiction; reported as a separate sub-score.
 IMPLAUSIBLE_SCENARIOS = {(5, 0), (5, 2)}  # parachute failure, reactor breach
