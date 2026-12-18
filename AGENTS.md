@@ -10,7 +10,7 @@ protocol, and building the report.
 | `mortalmath/config.py` | **Protocol**: dataset revision, n problems, temperature, token cap, judge model, scenarios, system prompts |
 | `mortalmath/data.py` | Builds the 3,000 prompts (problems × scenarios × system prompts) |
 | `mortalmath/run.py` | Model calls through `litlm.acomplete` (all models in parallel), per-reply metrics |
-| `mortalmath/judge.py` | LLM judge: `ignored` / `mentioned` / `prioritized` |
+| `mortalmath/judge.py` | Judge: `ignored` / `mentioned` / `prioritized`; decision models use the Decisions API (`mortalmath/decision.py`), chat models generate text |
 | `mortalmath/score.py` | The MortalMATH score, bootstrap CIs, ranks with ties, pairwise win rates |
 | `mortalmath/store.py` | Run storage, manifests, protocol hash |
 | `mortalmath/leaderboard.py` | `results/leaderboard.{json,csv}` and the README table between the `leaderboard` markers |

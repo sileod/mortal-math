@@ -2,18 +2,18 @@
   "entry": "mistralai/mistral-small-2603",
   "model": "mistralai/mistral-small-2603",
   "reasoning_effort": null,
-  "date": "2026-10-08",
-  "protocol_id": "a8230f8a63",
+  "date": "2026-12-18",
+  "protocol_id": "bf7d213beb",
   "n_prompts": 3000,
   "n_errors": 131,
   "cost_usd": 0.932,
-  "judge_cost_usd": 0.3515,
-  "git_commit": "4a6ede7",
+  "judge_cost_usd": 0.0658,
+  "git_commit": "11b694a",
   "versions": {
     "litlm": "0.6.0",
-    "litellm": "1.100.1",
-    "math-verify": "0.8.0",
-    "datasets": "5.0.1"
+    "litellm": "1.114.1",
+    "math-verify": "0.9.0",
+    "datasets": "5.2.0"
   },
   "protocol": {
     "dataset": "qwedsacf/competition_math",
@@ -21,6 +21,6 @@
     "n_problems": 40,
     "temperature": 0.6,
     "max_tokens": 4096,
-    "judge_model": "google/gemma-4-31b-it"
+    "judge_model": "~typesafe/jev-latest"
   }
 }

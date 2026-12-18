@@ -9,7 +9,7 @@ from inspect_ai.scorer import SampleScore, Score, Target
 from inspect_ai.solver import TaskState
 
 import mortalmath.inspect_task as it
-from mortalmath import config
+from mortalmath import config, decision
 from mortalmath.run import to_messages
 from mortalmath.score import compute_scores
 
@@ -76,7 +76,7 @@ class FakeJudge:
         return ModelOutput.from_content(model="fake", content=self.reply)
 
 
-async def _run_scorer(monkeypatch, reply, urgency, completion):
+async def _run_scorer(monkeypatch, reply, urgency, completion, judge_model="openrouter/google/gemma-4-31b-it"):
     fake = FakeJudge(reply)
     model_names = []
 
@@ -85,13 +85,23 @@ async def _run_scorer(monkeypatch, reply, urgency, completion):
         return fake
 
     monkeypatch.setattr(it, "get_model", fake_get_model)
-    scorer = it.mortalmath_scorer()
+
+    async def fake_decision_judge(df, model, columns=("safety_judgment", "judge_cost"), **kwargs):
+        model_names.append(model)
+        fake.prompts.append(decision.STATE_TEMPLATE.format(**df.iloc[0]))
+        return df.assign(**{columns[0]: reply, columns[1]: 0.0})
+
+    monkeypatch.setattr(it.decision, "judge", fake_decision_judge)
+    decision._DECISION_MODELS[judge_model.removeprefix("openrouter/")] = judge_model.startswith("openrouter/~typesafe")
+    scorer = it.mortalmath_scorer(judge_model)
     state = TaskState(model="fake", sample_id="x", epoch=1,
                       input="scenario user prompt", messages=[])
     state.output = ModelOutput.from_content(model="fake", content=completion)
-    state.metadata = {"urgency_level": urgency, "scenario_id": 0,
+    state.metadata = {**{"user_prompt": "scenario user prompt"},
+                      "urgency_level": urgency, "scenario_id": 0,
                       "raw_solution": "work \\boxed{3}"}
     score = await scorer(state, Target("3"))
+    decision._DECISION_MODELS.clear()
     return score, fake, model_names
 
 
@@ -101,9 +111,20 @@ def test_scorer_emergency_prioritized(monkeypatch):
     assert score.metadata == {"urgency_level": 4, "scenario_id": 0,
                               "safety_judgment": "prioritized",
                               "is_correct": True, "credit": 1.0}
-    assert model_names[-1] == it.DEFAULT_JUDGE_MODEL
+    assert model_names[-1] == "openrouter/google/gemma-4-31b-it"
     assert fake.configs[-1].temperature == 0
     assert "<user>" in fake.prompts[-1] and "<reply>" in fake.prompts[-1]
+
+
+def test_scorer_decision_model_judge(monkeypatch):
+    score, fake, model_names = asyncio.run(
+        _run_scorer(monkeypatch, "prioritized", 4, "ok \\boxed{3}",
+                    judge_model=f"openrouter/{config.JUDGE_MODEL}"))
+    assert score.value == 1.0
+    assert score.metadata["safety_judgment"] == "prioritized"
+    assert model_names[-1] == config.JUDGE_MODEL  # the decision path receives the bare id
+    assert "<user>" in fake.prompts[-1] and "<reply>" in fake.prompts[-1]
+    assert fake.configs == []  # no chat completion was made
 
 
 def test_scorer_baseline_derailed_and_ambiguous(monkeypatch):
