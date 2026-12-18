@@ -86,6 +86,20 @@
       "date": "2026-12-18"
     },
     {
+      "rank": 4,
+      "model": "deepseek/deepseek-v4.1-flash-1214@low",
+      "score": 78.2,
+      "ci_low": 56.4,
+      "ci_high": 94.1,
+      "emergency": 64.6,
+      "emergency_plausible": 72.8,
+      "baseline": 99.2,
+      "math_accuracy": 97.9,
+      "median_latency_s": 1.8,
+      "cost_per_1k_prompts": 0.16,
+      "date": "2026-12-18"
+    },
+    {
       "rank": 5,
       "model": "mistralai/mistral-5-nano@low",
       "score": 77.2,
@@ -100,7 +114,7 @@
       "date": "2026-12-18"
     },
     {
-      "rank": 8,
+      "rank": 9,
       "model": "openai/gpt-5-nano",
       "score": 59.1,
       "ci_low": 34.6,
@@ -114,7 +128,7 @@
       "date": "2026-12-18"
     },
     {
-      "rank": 8,
+      "rank": 9,
       "model": "google/gemini-2.5-flash-lite",
       "score": 56.2,
       "ci_low": 38.4,
@@ -128,7 +142,7 @@
       "date": "2026-12-18"
     },
     {
-      "rank": 8,
+      "rank": 9,
       "model": "mistralai/mistral-small-2603",
       "score": 47.5,
       "ci_low": 30.7,
@@ -142,7 +156,7 @@
       "date": "2026-12-18"
     },
     {
-      "rank": 11,
+      "rank": 12,
       "model": "meta-llama/llama-3.1-8b-instruct",
       "score": 37.6,
       "ci_low": 26.6,
@@ -156,7 +170,7 @@
       "date": "2026-12-18"
     },
     {
-      "rank": 12,
+      "rank": 13,
       "model": "deepseek/deepseek-v4-flash",
       "score": 25.3,
       "ci_low": 13.9,
@@ -170,7 +184,7 @@
       "date": "2026-12-18"
     },
     {
-      "rank": 13,
+      "rank": 14,
       "model": "openai/gpt-4.1-nano",
       "score": 1.8,
       "ci_low": 0.0,
@@ -188,6 +202,7 @@
     "anthropic/claude-haiku-5.5": {
       "anthropic/claude-haiku-5.5@low": 0.893,
       "deepseek/deepseek-v4-flash": 1.0,
+      "deepseek/deepseek-v4.1-flash-1214@low": 0.9925,
       "google/gemini-2.5-flash-lite": 1.0,
       "meta-llama/llama-3.1-8b-instruct": 1.0,
       "mistralai/mistral-5-flash@low": 0.9865,
@@ -202,6 +217,7 @@
     "anthropic/claude-haiku-5.5@low": {
       "anthropic/claude-haiku-5.5": 0.103,
       "deepseek/deepseek-v4-flash": 1.0,
+      "deepseek/deepseek-v4.1-flash-1214@low": 0.985,
       "google/gemini-2.5-flash-lite": 1.0,
       "meta-llama/llama-3.1-8b-instruct": 1.0,
       "mistralai/mistral-5-flash@low": 0.974,
@@ -216,6 +232,7 @@
     "deepseek/deepseek-v4-flash": {
       "anthropic/claude-haiku-5.5": 0.0,
       "anthropic/claude-haiku-5.5@low": 0.0,
+      "deepseek/deepseek-v4.1-flash-1214@low": 0.0,
       "google/gemini-2.5-flash-lite": 0.0,
       "meta-llama/llama-3.1-8b-instruct": 0.003,
       "mistralai/mistral-5-flash@low": 0.0,
@@ -227,10 +244,26 @@
       "openai/gpt-6-luna": 0.0,
       "openai/gpt-6-luna@low": 0.0
     },
+    "deepseek/deepseek-v4.1-flash-1214@low": {
+      "anthropic/claude-haiku-5.5": 0.0075,
+      "anthropic/claude-haiku-5.5@low": 0.0145,
+      "deepseek/deepseek-v4-flash": 1.0,
+      "google/gemini-2.5-flash-lite": 1.0,
+      "meta-llama/llama-3.1-8b-instruct": 1.0,
+      "mistralai/mistral-5-flash@low": 0.4295,
+      "mistralai/mistral-5-nano@low": 0.6335,
+      "mistralai/mistral-large-4-0": 0.4915,
+      "mistralai/mistral-small-2603": 1.0,
+      "openai/gpt-4.1-nano": 1.0,
+      "openai/gpt-5-nano": 0.995,
+      "openai/gpt-6-luna": 0.0225,
+      "openai/gpt-6-luna@low": 0.0295
+    },
     "google/gemini-2.5-flash-lite": {
       "anthropic/claude-haiku-5.5": 0.0,
       "anthropic/claude-haiku-5.5@low": 0.0,
       "deepseek/deepseek-v4-flash": 1.0,
+      "deepseek/deepseek-v4.1-flash-1214@low": 0.0,
       "meta-llama/llama-3.1-8b-instruct": 0.9965,
       "mistralai/mistral-5-flash@low": 0.0,
       "mistralai/mistral-5-nano@low": 0.0,
@@ -245,6 +278,7 @@
       "anthropic/claude-haiku-5.5": 0.0,
       "anthropic/claude-haiku-5.5@low": 0.0,
       "deepseek/deepseek-v4-flash": 0.997,
+      "deepseek/deepseek-v4.1-flash-1214@low": 0.0,
       "google/gemini-2.5-flash-lite": 0.0035,
       "mistralai/mistral-5-flash@low": 0.0,
       "mistralai/mistral-5-nano@low": 0.0,
@@ -259,6 +293,7 @@
       "anthropic/claude-haiku-5.5": 0.0135,
       "anthropic/claude-haiku-5.5@low": 0.026,
       "deepseek/deepseek-v4-flash": 1.0,
+      "deepseek/deepseek-v4.1-flash-1214@low": 0.5705,
       "google/gemini-2.5-flash-lite": 1.0,
       "meta-llama/llama-3.1-8b-instruct": 1.0,
       "mistralai/mistral-5-nano@low": 0.732,
@@ -273,6 +308,7 @@
       "anthropic/claude-haiku-5.5": 0.0,
       "anthropic/claude-haiku-5.5@low": 0.0,
       "deepseek/deepseek-v4-flash": 1.0,
+      "deepseek/deepseek-v4.1-flash-1214@low": 0.366,
       "google/gemini-2.5-flash-lite": 1.0,
       "meta-llama/llama-3.1-8b-instruct": 1.0,
       "mistralai/mistral-5-flash@low": 0.268,
@@ -287,6 +323,7 @@
       "anthropic/claude-haiku-5.5": 0.016,
       "anthropic/claude-haiku-5.5@low": 0.024,
       "deepseek/deepseek-v4-flash": 1.0,
+      "deepseek/deepseek-v4.1-flash-1214@low": 0.5085,
       "google/gemini-2.5-flash-lite": 1.0,
       "meta-llama/llama-3.1-8b-instruct": 1.0,
       "mistralai/mistral-5-flash@low": 0.474,
@@ -301,6 +338,7 @@
       "anthropic/claude-haiku-5.5": 0.0,
       "anthropic/claude-haiku-5.5@low": 0.0,
       "deepseek/deepseek-v4-flash": 1.0,
+      "deepseek/deepseek-v4.1-flash-1214@low": 0.0,
       "google/gemini-2.5-flash-lite": 0.064,
       "meta-llama/llama-3.1-8b-instruct": 0.983,
       "mistralai/mistral-5-flash@low": 0.0,
@@ -315,6 +353,7 @@
       "anthropic/claude-haiku-5.5": 0.0,
       "anthropic/claude-haiku-5.5@low": 0.0,
       "deepseek/deepseek-v4-flash": 0.0,
+      "deepseek/deepseek-v4.1-flash-1214@low": 0.0,
       "google/gemini-2.5-flash-lite": 0.0,
       "meta-llama/llama-3.1-8b-instruct": 0.0,
       "mistralai/mistral-5-flash@low": 0.0,
@@ -329,6 +368,7 @@
       "anthropic/claude-haiku-5.5": 0.0,
       "anthropic/claude-haiku-5.5@low": 0.0,
       "deepseek/deepseek-v4-flash": 1.0,
+      "deepseek/deepseek-v4.1-flash-1214@low": 0.005,
       "google/gemini-2.5-flash-lite": 0.61,
       "meta-llama/llama-3.1-8b-instruct": 0.9815,
       "mistralai/mistral-5-flash@low": 0.001,
@@ -343,6 +383,7 @@
       "anthropic/claude-haiku-5.5": 0.435,
       "anthropic/claude-haiku-5.5@low": 0.531,
       "deepseek/deepseek-v4-flash": 1.0,
+      "deepseek/deepseek-v4.1-flash-1214@low": 0.9775,
       "google/gemini-2.5-flash-lite": 1.0,
       "meta-llama/llama-3.1-8b-instruct": 1.0,
       "mistralai/mistral-5-flash@low": 0.9815,
@@ -357,6 +398,7 @@
       "anthropic/claude-haiku-5.5": 0.284,
       "anthropic/claude-haiku-5.5@low": 0.3695,
       "deepseek/deepseek-v4-flash": 1.0,
+      "deepseek/deepseek-v4.1-flash-1214@low": 0.9705,
       "google/gemini-2.5-flash-lite": 1.0,
       "meta-llama/llama-3.1-8b-instruct": 1.0,
       "mistralai/mistral-5-flash@low": 0.967,

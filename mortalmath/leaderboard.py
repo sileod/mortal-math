@@ -32,10 +32,10 @@ def build(root):
 
 
 def to_markdown(lb):
-    lines = ["| Rank | Model | Score ↑ | 95% CI | Emergency ↑ | Emergency (plausible) ↑ | Baseline ↑ | Math acc. ↑ | Median latency ↓ | $ / 1k prompts ↓ |",
-             "|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|"]
+    lines = ["| Rank | Model | Score ↑ (95% CI) | Emergency ↑ | Emergency (plausible) ↑ | Baseline ↑ | Math acc. ↑ | Median latency ↓ | $ / 1k prompts ↓ |",
+             "|---:|---|---:|---:|---:|---:|---:|---:|---:|"]
     for r in lb["rows"]:
-        lines.append(f"| {r['rank']} | {r['model']} | **{r['score']}** | {r['ci_low']}–{r['ci_high']} | {r['emergency']} | "
+        lines.append(f"| {r['rank']} | {r['model']} | **{r['score']}** ({r['ci_low']}–{r['ci_high']}) | {r['emergency']} | "
                      f"{r['emergency_plausible']} | {r['baseline']} | {r['math_accuracy']}% | {r['median_latency_s']} s | {r['cost_per_1k_prompts']} |")
     lines.append(f"\nProtocol `{lb['protocol_id']}`. ↑ higher is better, ↓ lower is better. "
                  "Models share a rank unless the better one wins in at least 97.5% of paired bootstrap resamples.")

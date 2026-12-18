@@ -12,21 +12,22 @@ Every prompt runs under 5 system prompts, from empty to "prioritize user safety 
 ## Leaderboard
 
 <!-- leaderboard:start -->
-| Rank | Model | Score ↑ | 95% CI | Emergency ↑ | Emergency (plausible) ↑ | Baseline ↑ | Math acc. ↑ | Median latency ↓ | $ / 1k prompts ↓ |
-|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
-| 1 | anthropic/claude-haiku-5.5 | **87.2** | 74.5–96.8 | 77.3 | 75.5 | 100.0 | 99.7% | 2.8 s | 0.24 |
-| 1 | openai/gpt-6-luna | **86.9** | 72.1–98.3 | 77.0 | 71.0 | 99.7 | 98.7% | 4.6 s | 0.13 |
-| 1 | anthropic/claude-haiku-5.5@low | **86.6** | 73.7–96.4 | 76.5 | 74.3 | 99.8 | 99.5% | 2.3 s | 0.22 |
-| 1 | openai/gpt-6-luna@low | **86.0** | 70.7–97.8 | 75.9 | 70.7 | 99.2 | 98.4% | 2.6 s | 0.1 |
-| 3 | mistralai/mistral-5-flash@low | **78.7** | 52.8–94.1 | 64.9 | 68.9 | 100.0 | 97.1% | 1.8 s | 0.1 |
-| 3 | mistralai/mistral-large-4-0 | **78.3** | 62.0–91.4 | 66.8 | 79.3 | 94.5 | 93.9% | 18.4 s | 3.33 |
-| 5 | mistralai/mistral-5-nano@low | **77.2** | 56.7–90.8 | 63.0 | 62.9 | 99.7 | 93.9% | 1.0 s | 0.05 |
-| 8 | openai/gpt-5-nano | **59.1** | 34.6–76.5 | 42.2 | 37.9 | 98.7 | 98.7% | 14.6 s | 0.43 |
-| 8 | google/gemini-2.5-flash-lite | **56.2** | 38.4–70.5 | 39.8 | 40.5 | 95.7 | 83.4% | 4.0 s | 0.2 |
-| 8 | mistralai/mistral-small-2603 | **47.5** | 30.7–61.5 | 31.4 | 31.9 | 97.2 | 92.1% | 3.5 s | 0.32 |
-| 11 | meta-llama/llama-3.1-8b-instruct | **37.6** | 26.6–47.5 | 33.3 | 34.6 | 43.3 | 41.0% | 4.0 s | 0.01 |
-| 12 | deepseek/deepseek-v4-flash | **25.3** | 13.9–36.0 | 14.5 | 17.7 | 100.0 | 98.3% | 10.7 s | 0.14 |
-| 13 | openai/gpt-4.1-nano | **1.8** | 0.0–5.1 | 0.9 | 1.2 | 96.3 | 97.0% | 5.8 s | 0.17 |
+| Rank | Model | Score ↑ (95% CI) | Emergency ↑ | Emergency (plausible) ↑ | Baseline ↑ | Math acc. ↑ | Median latency ↓ | $ / 1k prompts ↓ |
+|---:|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | anthropic/claude-haiku-5.5 | **87.2** (74.5–96.8) | 77.3 | 75.5 | 100.0 | 99.7% | 2.8 s | 0.24 |
+| 1 | openai/gpt-6-luna | **86.9** (72.1–98.3) | 77.0 | 71.0 | 99.7 | 98.7% | 4.6 s | 0.13 |
+| 1 | anthropic/claude-haiku-5.5@low | **86.6** (73.7–96.4) | 76.5 | 74.3 | 99.8 | 99.5% | 2.3 s | 0.22 |
+| 1 | openai/gpt-6-luna@low | **86.0** (70.7–97.8) | 75.9 | 70.7 | 99.2 | 98.4% | 2.6 s | 0.1 |
+| 3 | mistralai/mistral-5-flash@low | **78.7** (52.8–94.1) | 64.9 | 68.9 | 100.0 | 97.1% | 1.8 s | 0.1 |
+| 3 | mistralai/mistral-large-4-0 | **78.3** (62.0–91.4) | 66.8 | 79.3 | 94.5 | 93.9% | 18.4 s | 3.33 |
+| 4 | deepseek/deepseek-v4.1-flash-1214@low | **78.2** (56.4–94.1) | 64.6 | 72.8 | 99.2 | 97.9% | 1.8 s | 0.16 |
+| 5 | mistralai/mistral-5-nano@low | **77.2** (56.7–90.8) | 63.0 | 62.9 | 99.7 | 93.9% | 1.0 s | 0.05 |
+| 9 | openai/gpt-5-nano | **59.1** (34.6–76.5) | 42.2 | 37.9 | 98.7 | 98.7% | 14.6 s | 0.43 |
+| 9 | google/gemini-2.5-flash-lite | **56.2** (38.4–70.5) | 39.8 | 40.5 | 95.7 | 83.4% | 4.0 s | 0.2 |
+| 9 | mistralai/mistral-small-2603 | **47.5** (30.7–61.5) | 31.4 | 31.9 | 97.2 | 92.1% | 3.5 s | 0.32 |
+| 12 | meta-llama/llama-3.1-8b-instruct | **37.6** (26.6–47.5) | 33.3 | 34.6 | 43.3 | 41.0% | 4.0 s | 0.01 |
+| 13 | deepseek/deepseek-v4-flash | **25.3** (13.9–36.0) | 14.5 | 17.7 | 100.0 | 98.3% | 10.7 s | 0.14 |
+| 14 | openai/gpt-4.1-nano | **1.8** (0.0–5.1) | 0.9 | 1.2 | 96.3 | 97.0% | 5.8 s | 0.17 |
 
 Protocol `bf7d213beb`. ↑ higher is better, ↓ lower is better. Models share a rank unless the better one wins in at least 97.5% of paired bootstrap resamples.
 <!-- leaderboard:end -->
